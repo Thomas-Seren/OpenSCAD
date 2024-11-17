@@ -9,12 +9,13 @@ blade_number=5;
 blade_length = outer_diameter/2-2;
 blade_offset = outer_diameter/2 - blade_length/2;
 straight_width=3;
-part=0; // [0:hub,1:blade,2:turbine, 3:double_blade]
+part=0; // [0:hub,1:blade,2:turbine, 3:double_blade, 4:complete_rect, 5:complete_star]
 $fn=72; // [72,360]
+blade_width = blade_length/blade_aspect_ratio;
 module blade(extra_thickness=0){
     difference() {
         translate([blade_offset,0,0])
-        scale([blade_length+extra_thickness,blade_length/blade_aspect_ratio+extra_thickness])
+        scale([blade_length+extra_thickness,blade_width+extra_thickness])
         cylinder(h=blade_thickness+extra_thickness,d=1,center=true);
         cube([straight_width*2-extra_thickness,20,20],center=true);
         // translate([straight_width,0,0])
@@ -56,5 +57,24 @@ if (part == 3) {
         translate([blade_length/2,blade_length/2*(1+1/blade_aspect_ratio),0]){
             rotate([0,0,90])translate([-blade_length/2,0,0])blade();}
         blade();
+    }
+}
+if (part == 4) {
+    union(){
+        translate(v = [-outer_diameter/4,0,hub_thickness/2])hub();
+        for (ii=[0:4]){
+            x_offset = (ii % 2) * (-1) * outer_diameter/2;
+            y_offset = ceil(ii/2) * (blade_width + 2);
+            translate(v = [x_offset,y_offset,blade_thickness/2])blade(); 
+        }
+    }
+}
+if (part == 5) {
+    union(){
+        translate(v = [0,0,hub_thickness/2])hub();
+        for (ii=[0:4]){
+            rotate([0,0,ii*360/5])
+            translate(v = [hub_Da / 2,0,blade_thickness/2])blade(); 
+        }
     }
 }
